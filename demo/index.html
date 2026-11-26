@@ -75,6 +75,16 @@
         <div class="flex justify-between"><span>Head</span><span class="text-[var(--ink)]">logistic regression · 60 patients · CV AUC 0.82</span></div>
         <div class="flex justify-between"><span>Source</span><a class="underline text-[var(--accent)]" href="https://github.com/Iressa8655/ai-ortho-msk-hackathon-2026">repository</a></div>
       </div>
+
+      <div class="panel p-4 text-xs space-y-2" id="v2Box" style="border-color:#f0d9a3;background:#fff9ec">
+        <div class="label" style="color:var(--warn)">V2 · external multi-lab check</div>
+        <div style="color:#6b4a00">The same frozen model was run on one leiomyosarcoma block re-stained in up to 31 NHS labs and scanned on Aperio and Hamamatsu (<a class="underline" href="https://bhchai.com/visualise_scan_stain_efffects/dataset.html">Chai et al. 2026, UCL/RNOH, CC BY 4.0</a>).</div>
+        <div class="flex justify-between"><span>LMS slides called LMS</span><span class="text-[var(--ink)] font-semibold">0 of 56</span></div>
+        <div class="flex justify-between"><span>Calls flipped by scanner</span><span class="text-[var(--ink)]">0 of 27 labs</span></div>
+        <div class="flex justify-between"><span>Scanner shift, mean / max</span><span class="text-[var(--ink)]">−0.09 / 0.23</span></div>
+        <div style="color:#6b4a00">Consistent across labs, but consistently wrong on this external case: do not trust this demo on non-TCGA slides. Validate locally first.</div>
+        <a href="v2_external_lms_by_lab.png" target="_blank"><img src="v2_external_lms_by_lab.png" alt="Baseline output for one LMS block across labs and scanners" class="mt-2 rounded"></a>
+      </div>
     </aside>
   </main>
 </div>

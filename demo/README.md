@@ -19,6 +19,10 @@ What runs: the exact pipeline of `technical/01_sarcoma_hne_triage.ipynb`. The ov
 
 What it does not do yet: say whether the slide is a sarcoma at all, or recognise the fusion-defined subtypes. Those are the production model's tasks (business case §2). This is a proof of concept, not a clinical tool.
 
+## V2: external multi-lab check (26 November 2026)
+
+The side panel now reports an external robustness check from `technical/08_external_multilab_validation.ipynb`. The same frozen model was run on one leiomyosarcoma tissue block re-stained in up to 31 NHS laboratories and scanned on Aperio and Hamamatsu ([dataset](https://bhchai.com/visualise_scan_stain_efffects/dataset.html), CC BY 4.0; Chai et al., *J Pathol Clin Res* 2026;12(2):e70080, [PMC12932120](https://pmc.ncbi.nlm.nih.gov/articles/PMC12932120/)). It called 0 of 56 slides LMS. No call flipped between scanners in 27 paired labs, with a mean shift of −0.09 and a maximum of 0.23. The model is stable across labs but wrong on this external case, so do not trust it on non-TCGA slides without local validation. The figure `v2_external_lms_by_lab.png` is a copy of `technical/figures/fig18_external_lms_by_lab.png`.
+
 ## Run locally
 
 ```

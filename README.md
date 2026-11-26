@@ -58,3 +58,57 @@ Millennium Point, Curzon Street, Birmingham, B4 7AP (nearest stations: Moor Stre
 
 - Keith Tucker (Chairman of ODEP, past president British Hip Society)
 - Vipin Asopa (Consultant Orthopaedic and Trauma Surgeon)
+
+## V1 → V2
+
+V1 is the submission of 8 October 2026 (`submission_document_v2.pdf`). V2 adds one experiment, an external multi-lab, multi-scanner check, for the talk on 1 December 2026. It is organised by the four marking criteria of the Info Pack (p.3).
+
+### 1. Understanding of the problem statement
+
+V1: sarcoma subtype decides surgery and oncology, the fusion test that confirms it takes up to 21 days, and unplanned excision is the costliest failure (Executive summary and Medical part of the PDF). V2: unchanged, plus one new point. A triage tool used across the NHS must give the same answer whichever lab stains the slide and whichever scanner reads it.
+
+### 2. Quality of the proposed solution and results (reproducible), the focus of V2
+
+#### How V1 was built
+
+- **Data.** 60 open TCGA-SARC patients, 30 leiomyosarcoma (LMS) and 30 dedifferentiated liposarcoma (DDLPS), one diagnostic slide each, lowest pyramid level only (`technical/01_sarcoma_hne_triage.ipynb`).
+- **Model.** 224 px tissue tiles, frozen ImageNet ResNet50, mean of tile features per slide, logistic regression (C = 0.1), 5-fold stratified cross-validation, seed 42 (notebook 01, §6 and §7).
+- **Results, all out-of-fold.** AUC 0.82, 95 per cent bootstrap interval 0.70 to 0.92, permutation p = 0.002 (notebook 03). Random cohort 0.81, three classes macro AUC 0.83, four classes 0.77 (notebooks 05 and 07). Macenko normalisation 0.86 (notebook 06). One pyramid level up 0.83 (notebook 07).
+- **What V1 could not show.** Every slide came from TCGA, so training and testing shared the same hospitals' staining.
+
+![V1 ROC and confusion matrix](technical/figures/fig3_roc_confusion.png)
+
+#### How V2 was built
+
+- **New data.** The multi-lab sarcoma dataset of Jianan Chen and colleagues at UCL and the Royal National Orthopaedic Hospital: serial sections of one tissue block per tumour type, H&E-stained in up to 31 NHS laboratories and scanned on Leica Aperio GT450, Hamamatsu NanoZoomer S360 and 3D-Histech ([dataset page](https://bhchai.com/visualise_scan_stain_efffects/dataset.html), Kaggle, CC BY 4.0). Citation: Chai B, Chen J, Cool P, et al., Flanagan AM. *J Pathol Clin Res* 2026;12(2):e70080, [PMC12932120](https://pmc.ncbi.nlm.nih.gov/articles/PMC12932120/).
+- **Subset used.** The only overlapping class is LMS, and there is no DDLPS. We used the LMS block and, as an unseen-class probe, the myxoid liposarcoma (MLS) block, on Aperio and Hamamatsu. That is 119 slides listed, read one pyramid level each over HTTP range requests and resampled to 4.0 µm/px (`technical/fetch_external.py`). Three Hamamatsu LMS files over 4 GB could not be parsed, and three Aperio slides had fewer than 3 tissue tiles (the notebook 01 rule), which leaves **113 slides: 56 LMS, 57 MLS**. 3D-Histech `.mrxs` was not read.
+- **What changed.** Nothing in the model. It was trained once on all 60 TCGA patients, then frozen and applied unchanged (`technical/08_external_multilab_validation.ipynb`, built by `build_external_notebook.py`).
+
+#### V2 results (notebook 08, section given for each)
+
+| Question | Result | Notebook 08 |
+|---|---|---|
+| Is the external LMS called LMS | **0 of 56** slides. Mean P(DDLPS) 0.96 on Aperio (SD 0.05), 0.87 on Hamamatsu (SD 0.09) | §4 |
+| Is it the image scale | At 8 µm/px still 0 of 56. Mean P(DDLPS) 0.96 | §4b |
+| Does the scanner move the output | 27 labs on both scanners. Hamamatsu minus Aperio mean −0.09, max absolute 0.23, **0 calls flip** | §5 |
+| Unseen myxoid liposarcoma | 57 of 57 called DDLPS | §6 |
+| Do features separate tissue from lab | Within-LMS distance across labs and scanners is 0.24 × the LMS to MLS distance. MLS 0.89 | §7 |
+| Does Macenko help (retrained on Macenko TCGA) | 5 of 56 called LMS, but cross-lab SD rises from 0.09 to 0.21 | §8 |
+
+![Same LMS block stained in different labs](technical/figures/fig17_external_lab_examples.png)
+
+![Baseline output for one LMS block across labs and scanners](technical/figures/fig18_external_lms_by_lab.png)
+
+![Slide features by tumour and scanner](technical/figures/fig19_external_feature_pca.png)
+
+![Macenko normalisation and cross-lab spread](technical/figures/fig20_external_macenko.png)
+
+**Reading.** The baseline is *consistent* across 30 labs and two scanners, with no call flipping between scanners, but it is *consistently wrong* on this external case. The features keep the LMS slides tightly together across labs, so the failure is the TCGA decision boundary not transferring. It is not stain noise. With one patient per tumour we cannot tell domain shift from an atypical case. This is a robustness test, not an accuracy estimate.
+
+### 3. Implementation in the clinical setting
+
+V1: NHS pathway, DCB0129/0160 clinical safety, a browser demo, a viewer mock-up (Medical part). V2: the external result makes local validation on each site's own staining and scanner a precondition before go-live. It also adds an out-of-distribution flag to the requirements, because the model called an unseen tumour type DDLPS with high confidence.
+
+### 4. Creativity and business acumen
+
+V1: H&E-first triage at the referral stage, the thinnest stage of MSK AI research, with a savings model and business plan (Business case). V2: unchanged. The external failure strengthens the case for the funded step in the plan, which is multi-site training data, over selling the 60-patient model.

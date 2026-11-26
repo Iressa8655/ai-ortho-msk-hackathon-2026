@@ -13,3 +13,5 @@ technical/data/tile_features/
 technical/data/robustness_*.npy
 
 _build/
+technical/data/external/png/
+technical/data/external/fetch.*
