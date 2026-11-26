@@ -2,6 +2,10 @@
 
 Team workspace for the **AI in Orthopaedics and MSK 2026** conference hackathon (5th Conference), organised by Clockwork Medical.
 
+## Live demo
+
+**Try it:** <https://iressa-sarcoma-triage-demo.static.hf.space/> (Hugging Face Space, runs in your browser). Upload an H&E overview image or click one of six TCGA-SARC slides to get a subtype probability. Source and details in [`demo/`](demo/).
+
 ## Hackathon brief
 
 > **"Formulate an AI based project to improve efficiency in your country's Healthcare system for MSK patients"**
