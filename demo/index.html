@@ -82,7 +82,8 @@
         <div class="flex justify-between"><span>LMS slides called LMS</span><span class="text-[var(--ink)] font-semibold">0 of 56</span></div>
         <div class="flex justify-between"><span>Calls flipped by scanner</span><span class="text-[var(--ink)]">0 of 27 labs</span></div>
         <div class="flex justify-between"><span>Scanner shift, mean / max</span><span class="text-[var(--ink)]">−0.09 / 0.23</span></div>
-        <div style="color:#6b4a00">Consistent across labs, but consistently wrong on this external case: do not trust this demo on non-TCGA slides. Validate locally first.</div>
+        <div class="flex justify-between"><span>V2.1 fine-tune, unseen labs</span><span class="text-[var(--ink)]">0.94 called LMS · TCGA AUC 0.78</span></div>
+        <div style="color:#6b4a00">The fine-tune numbers come from one external patient, so they show robustness to lab staining, not accuracy on new patients. The model in this demo is still the V1 model. Consistent across labs, but consistently wrong on this external case: do not trust this demo on non-TCGA slides. Validate locally first.</div>
         <a href="v2_external_lms_by_lab.png" target="_blank"><img src="v2_external_lms_by_lab.png" alt="Baseline output for one LMS block across labs and scanners" class="mt-2 rounded"></a>
       </div>
     </aside>

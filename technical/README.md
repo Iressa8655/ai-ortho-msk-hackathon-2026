@@ -1,6 +1,6 @@
 # Technical
 
-Eight notebooks, two download helpers, one run-all script. Everything runs on a laptop CPU.
+Nine notebooks, two download helpers, one run-all script. Everything runs on a laptop CPU.
 
 | File | What it does |
 |---|---|
@@ -12,6 +12,7 @@ Eight notebooks, two download helpers, one run-all script. Everything runs on a 
 | `06_second_round_checks.ipynb` | Learning curve, other heads, attention MIL, Phikon features, Macenko normalisation |
 | `07_fourth_class_and_resolution.ipynb` | A fourth subtype; the same 60 patients one pyramid level up |
 | `08_external_multilab_validation.ipynb` | External check: the frozen baseline on one LMS and one myxoid liposarcoma block re-stained in up to 31 NHS labs and scanned on Aperio and Hamamatsu ([Chai 2026](https://doi.org/10.1002/2056-4538.70080), CC BY 4.0) |
+| `09_finetune_multilab.ipynb` | V2.1: leave-lab-out fine-tuning of the head on TCGA plus external LMS, unlabelled mean alignment, and a k-nearest-neighbour out-of-distribution flag (one external patient, so robustness to staining, not new-patient generalisation) |
 | `fetch_overviews.py` | Lists TCGA-SARC slides through the GDC API and reads only the lowest pyramid level over HTTP range requests |
 | `fetch_external.py` | Reads one pyramid level of each Kaggle slide in `data/external/manifest.csv` over HTTP range requests and resamples to 4.0 um/px (not tracked in git) |
 | `build_*_notebook.py` | Generate each notebook from source, so the cells are reviewable as plain Python |

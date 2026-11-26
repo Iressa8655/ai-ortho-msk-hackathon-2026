@@ -26,6 +26,7 @@ NOTEBOOKS = [
     "06_second_round_checks.ipynb",
     "07_fourth_class_and_resolution.ipynb",
     "08_external_multilab_validation.ipynb",
+    "09_finetune_multilab.ipynb",
 ]
 CHECKED = [
     "figures/*.png",

@@ -109,7 +109,24 @@ V1: sarcoma subtype decides surgery and oncology, the fusion test that confirms 
 
 **Clinical need.** This is James Lind Alliance T&O Digital Health Top 10 priority 3: "What is the best way to develop and test artificial intelligence and other digital health technologies so that they support safe, reliable and efficient patient care?" ([JLA](https://www.jla.nihr.ac.uk/priority-setting-partnerships/digital-health-technology-trauma-and-orthopaedics)). It is also the question in Omar Al-Doori's AIOM 2026 talk, "Does a high AUC travel?"
 
-**Why no retraining yet.** The external set has one patient per tumour type and no DDLPS. Retraining on it would leak the test patient into training and leave nothing to evaluate on. The next step is multi-patient, multi-site data from UCL and Taiwan (NBCT). The full write-up is in `submission_document_v3.pdf`, Technical §11.
+**Why no retraining yet.** The external set has one patient per tumour type and no DDLPS. Retraining on it would leak the test patient into training and leave nothing to evaluate on. The next step is multi-patient, multi-site data from UCL and RNOH. The full write-up is in `submission_document_v3.pdf`, Technical §11.
+
+**Taiwan (application in progress).** We are applying for sarcoma tissue from the Taiwan National Biobank Consortium (NBCT); this is an application in progress, not data in hand. In its formal reply of 2 October 2026, to a query covering collection years 2010 to 2025, NBCT listed for osteogenic sarcoma (M91803) 5 blood, 9 frozen tissue and 1 paraffin block specimens, and for chondrosarcoma (M92203) 6 blood, 8 frozen tissue and 1 paraffin block specimens. NBCT noted that these are specimen totals and that fewer may be usable once quality is checked, that imaging and pathology reports can be provided, and that the application must go through a Taiwan-based researcher. With only one paraffin block per tumour type, H&E-based validation from NBCT alone would be very small; the frozen tissue could support molecular and omics work.
+
+#### V2.1: fine-tuning on the multi-lab data (notebook 09)
+
+All 56 external LMS slides come from **one patient**, so the gains below measure robustness to laboratory staining and scanner. They do not measure generalisation to new patients. The 30 laboratories were split with GroupKFold, so a laboratory is never in both training and test: 5 folds × 4 shuffles = 20 splits, reported as mean ± SD. Only the logistic-regression head was retrained; ResNet50 stays frozen.
+
+| Method | Held-out-lab LMS called LMS | Held-out MLS called DDLPS | TCGA OOF AUC |
+|---|---|---|---|
+| Frozen, V1 | 0.000 ± 0.000 | 57 of 57 (notebook 08) | 0.822 |
+| Fine-tune, unweighted | 1.000 ± 0.000 | 0.723 | 0.754 ± 0.005 |
+| Fine-tune, one-patient weight | 0.941 ± 0.066 | 0.982 | 0.783 ± 0.002 |
+| Mean alignment, no labels | 0.824 ± 0.103 | 0.735 | 0.822 |
+
+The k-nearest-neighbour out-of-distribution flag fired on 0.000 of held-out LMS and 0.562 ± 0.076 of held-out MLS (notebook 09, §7). Laboratory and scanner differences can be learned away, but one patient's slides cost TCGA AUC. Full write-up in PDF v3 Technical §12.
+
+![Leave-lab-out fine-tuning](technical/figures/fig21_finetune_leave_lab_out.png)
 
 ### 3. Implementation in the clinical setting
 
