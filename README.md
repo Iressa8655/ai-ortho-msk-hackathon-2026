@@ -105,6 +105,12 @@ V1: sarcoma subtype decides surgery and oncology, the fusion test that confirms 
 
 **Reading.** The baseline is *consistent* across 30 labs and two scanners, with no call flipping between scanners, but it is *consistently wrong* on this external case. The features keep the LMS slides tightly together across labs, so the failure is the TCGA decision boundary not transferring. It is not stain noise. With one patient per tumour we cannot tell domain shift from an atypical case. This is a robustness test, not an accuracy estimate.
 
+**Interpretation.** The model is stable across labs but stably wrong, so TCGA-only training does not transfer. Two things follow. Each site validates locally before go-live, and the model needs an out-of-distribution flag.
+
+**Clinical need.** This is James Lind Alliance T&O Digital Health Top 10 priority 3: "What is the best way to develop and test artificial intelligence and other digital health technologies so that they support safe, reliable and efficient patient care?" ([JLA](https://www.jla.nihr.ac.uk/priority-setting-partnerships/digital-health-technology-trauma-and-orthopaedics)). It is also the question in Omar Al-Doori's AIOM 2026 talk, "Does a high AUC travel?"
+
+**Why no retraining yet.** The external set has one patient per tumour type and no DDLPS. Retraining on it would leak the test patient into training and leave nothing to evaluate on. The next step is multi-patient, multi-site data from UCL and Taiwan (NBCT). The full write-up is in `submission_document_v3.pdf`, Technical §11.
+
 ### 3. Implementation in the clinical setting
 
 V1: NHS pathway, DCB0129/0160 clinical safety, a browser demo, a viewer mock-up (Medical part). V2: the external result makes local validation on each site's own staining and scanner a precondition before go-live. It also adds an out-of-distribution flag to the requirements, because the model called an unseen tumour type DDLPS with high confidence.
