@@ -1,0 +1,61 @@
+case,sex,race,ethnicity,age,site,organ
+TCGA-PC-A5DP,female,white,not hispanic or latino,72,Retroperitoneum,Retroperitoneum
+TCGA-3B-A9HO,male,white,not hispanic or latino,75,Retroperitoneum,Retroperitoneum
+TCGA-IF-A3RQ,female,white,not hispanic or latino,70,Not Reported,Retroperitoneum
+TCGA-FX-A3NK,male,white,not hispanic or latino,53,"Stomach, NOS","Stomach, NOS"
+TCGA-FX-A2QS,female,white,not hispanic or latino,61,Retroperitoneum,Retroperitoneum
+TCGA-IS-A3K6,female,white,not reported,55,"Uterus, NOS","Uterus, NOS"
+TCGA-HS-A5NA,female,not reported,not reported,65,"Uterus, NOS","Uterus, NOS"
+TCGA-DX-A1KW,male,white,not hispanic or latino,67,Retroperitoneum,Retroperitoneum
+TCGA-DX-A6BE,male,white,not hispanic or latino,77,Retroperitoneum,Retroperitoneum
+TCGA-FX-A48G,female,white,not hispanic or latino,56,Not Reported,"Lung, NOS"
+TCGA-DX-A23V,female,white,not hispanic or latino,57,Retroperitoneum,Retroperitoneum
+TCGA-IE-A3OV,male,white,not hispanic or latino,42,Not Reported,"Head, face or neck, NOS"
+TCGA-IS-A3KA,female,white,not hispanic or latino,73,"Uterus, NOS","Uterus, NOS"
+TCGA-HS-A5N7,female,not reported,not reported,67,Retroperitoneum,Retroperitoneum
+TCGA-3B-A9HY,male,white,not hispanic or latino,49,"Connective, subcutaneous and other soft tissues of lower limb and hip","Connective, subcutaneous and other soft tissues of lower limb and hip"
+TCGA-MB-A5YA,male,white,not hispanic or latino,63,Retroperitoneum,Retroperitoneum
+TCGA-DX-A2J0,male,white,not hispanic or latino,61,Retroperitoneum,Retroperitoneum
+TCGA-DX-A23Y,male,white,not hispanic or latino,80,Retroperitoneum,Retroperitoneum
+TCGA-DX-AB2G,male,white,not hispanic or latino,36,Retroperitoneum,Retroperitoneum
+TCGA-3B-A9HI,male,white,not hispanic or latino,68,Not Reported,Not Reported
+TCGA-DX-A240,male,white,not hispanic or latino,51,Spermatic cord,Spermatic cord
+TCGA-DX-A6BH,male,white,not hispanic or latino,34,Retroperitoneum,Retroperitoneum
+TCGA-DX-A3LS,female,white,not hispanic or latino,78,Retroperitoneum,Retroperitoneum
+TCGA-FX-A76Y,female,white,not hispanic or latino,49,"Uterus, NOS","Uterus, NOS"
+TCGA-3B-A9HV,female,white,not hispanic or latino,48,Not Reported,"Abdomen, NOS"
+TCGA-QQ-A8VF,male,white,not hispanic or latino,70,"Connective, subcutaneous and other soft tissues of lower limb and hip","Connective, subcutaneous and other soft tissues of lower limb and hip"
+TCGA-IF-A4AJ,male,white,not hispanic or latino,80,Not Reported,"Lung, NOS"
+TCGA-Z4-A9VC,male,white,not hispanic or latino,37,"Connective, subcutaneous and other soft tissues of lower limb and hip","Connective, subcutaneous and other soft tissues of lower limb and hip"
+TCGA-DX-A1L1,male,white,not hispanic or latino,60,Not Reported,Liver
+TCGA-IE-A4EK,male,white,not hispanic or latino,54,Retroperitoneum,Retroperitoneum
+TCGA-IS-A3K7,female,white,not reported,63,Not Reported,"Lung, NOS"
+TCGA-DX-A3U6,female,white,not hispanic or latino,63,Not Reported,Retroperitoneum
+TCGA-DX-A2IZ,male,white,not hispanic or latino,60,Retroperitoneum,Retroperitoneum
+TCGA-HS-A5N8,female,not reported,not reported,69,"Uterus, NOS","Uterus, NOS"
+TCGA-WK-A8XQ,male,white,Unknown,57,Not Reported,"Pelvis, NOS"
+TCGA-FX-A3NJ,male,white,not hispanic or latino,54,Retroperitoneum,Retroperitoneum
+TCGA-FX-A3RE,female,white,not hispanic or latino,65,Ovary,Ovary
+TCGA-3B-A9HQ,female,white,not hispanic or latino,66,Retroperitoneum,Retroperitoneum
+TCGA-MO-A47R,female,asian,not hispanic or latino,75,Retroperitoneum,Retroperitoneum
+TCGA-DX-A1L4,male,white,not hispanic or latino,60,Retroperitoneum,Retroperitoneum
+TCGA-DX-A48N,male,white,not hispanic or latino,47,Retroperitoneum,Retroperitoneum
+TCGA-DX-A1L3,female,white,not hispanic or latino,60,Not Reported,Not Reported
+TCGA-DX-A6BG,male,white,not hispanic or latino,51,Retroperitoneum,Retroperitoneum
+TCGA-DX-AB2F,female,white,not hispanic or latino,76,Retroperitoneum,Retroperitoneum
+TCGA-DX-A7ES,female,white,not hispanic or latino,50,Retroperitoneum,Retroperitoneum
+TCGA-3B-A9I1,female,black or african american,not hispanic or latino,56,Not Reported,"Pelvis, NOS"
+TCGA-3B-A9I0,male,white,not hispanic or latino,33,Retroperitoneum,Retroperitoneum
+TCGA-3B-A9HL,male,white,not hispanic or latino,67,Specified parts of peritoneum,Specified parts of peritoneum
+TCGA-DX-A3UA,female,white,not hispanic or latino,47,Short bones of lower limb and associated joints,Short bones of lower limb and associated joints
+TCGA-PC-A5DO,female,white,not hispanic or latino,59,Retroperitoneum,Retroperitoneum
+TCGA-3B-A9HR,female,black or african american,not hispanic or latino,38,Not Reported,Liver
+TCGA-HB-A5W3,female,white,not hispanic or latino,58,Retroperitoneum,Retroperitoneum
+TCGA-IE-A4EI,female,white,not hispanic or latino,67,"Connective, subcutaneous and other soft tissues of lower limb and hip","Connective, subcutaneous and other soft tissues of lower limb and hip"
+TCGA-DX-A48L,female,white,not hispanic or latino,49,Not Reported,"Lung, NOS"
+TCGA-PC-A5DN,female,white,not hispanic or latino,77,Retroperitoneum,Retroperitoneum
+TCGA-X6-A7WD,female,white,not hispanic or latino,63,"Connective, subcutaneous and other soft tissues of lower limb and hip","Connective, subcutaneous and other soft tissues of lower limb and hip"
+TCGA-DX-A3LU,male,white,not hispanic or latino,60,Not Reported,Retroperitoneum
+TCGA-DX-A3LT,male,white,not hispanic or latino,62,"Connective, subcutaneous and other soft tissues of upper limb and shoulder","Connective, subcutaneous and other soft tissues of upper limb and shoulder"
+TCGA-3R-A8YX,male,not reported,not reported,66,Retroperitoneum,Retroperitoneum
+TCGA-DX-A6BF,female,white,not hispanic or latino,82,Not Reported,Not Reported

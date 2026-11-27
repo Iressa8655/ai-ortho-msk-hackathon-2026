@@ -61,7 +61,7 @@ Millennium Point, Curzon Street, Birmingham, B4 7AP (nearest stations: Moor Stre
 
 ## V1 → V2
 
-V1 is the submission of 8 October 2026 (`submission_document_v2.pdf`). The latest write-up is `submission_document_v4.pdf` (V2, V2.1 and the guideline self-assessment). V2 adds one experiment, an external multi-lab, multi-scanner check, for the talk on 1 December 2026. It is organised by the four marking criteria of the Info Pack (p.3).
+V1 is the submission of 8 October 2026 (`submission_document_v2.pdf`). The latest write-up is `submission_document_v5.pdf` (V2, V2.1, the guideline self-assessment and the V3 fixes). V2 adds one experiment, an external multi-lab, multi-scanner check, for the talk on 1 December 2026. It is organised by the four marking criteria of the Info Pack (p.3).
 
 ### 1. Understanding of the problem statement
 
@@ -138,7 +138,7 @@ We scored V1, V2 and V2.1 against the reporting guidelines that match each stage
 
 | Checklist | Result | In one line |
 |---|---|---|
-| TRIPOD+AI, 27 items (Collins et al., BMJ 2024;385:e078378) | 16 ✅ · 8 🟡 · 3 ❌ | Complete reporting; missing sample-size justification, calibration and fairness |
+| TRIPOD+AI, 27 items (Collins et al., BMJ 2024;385:e078378) | 15 ✅ · 10 🟡 · 2 ❌ (corrected in V3) | Complete reporting; missing sample-size justification, calibration and fairness |
 | PROBAST+AI (Moons et al., BMJ 2025;388:e082505) | Overall high risk of bias | 60 training patients; one external patient |
 | Asopa, five questions for evaluating AI research | 1 ✅ · 3 🟡 · 1 ❌ | Clinical need strongest; clinical impact not yet shown |
 | DECIDE-AI, SPIRIT-AI, CONSORT-AI | Not yet reached | Next stages |
@@ -209,6 +209,65 @@ Item names follow the structure of TRIPOD+AI; they will be checked word for word
 3. **A reader study against pathologists**, which answers "how does it compare with current practice" and opens stage 4 (DECIDE-AI).
 
 Full scoring also in `submission_document_v4.pdf`, Technical §13.
+
+#### V3: fixing what the guideline self-assessment found
+
+**What happened, in order.** V1 built the model on TCGA. V2 tested it on 30 NHS laboratories and fine-tuned it (V2.1). We then marked ourselves against TRIPOD+AI and PROBAST+AI (section 13). That found 12 TRIPOD+AI items that were only partly reported or not reported. V3 fixes every item that can be fixed with the data we already have, and states plainly what cannot be fixed yet and what we will do next. Nothing was retrained. Every number below comes from `technical/10_tripod_gaps.ipynb` (built by `technical/build_tripod_notebook.py`, seed 42), which reads the out-of-fold predictions of notebook 01 and public clinical data from the GDC API (`technical/fetch_clinical.py`).
+
+**A correction.** Section 13 of PDF v4 summarised the TRIPOD+AI table as 16 done, 8 partly done and 3 not done. Counting the rows of that same table gives 15 done, 10 partly done and 2 not done. The table was right; the summary line was wrong.
+
+##### 14.1 What V3 fixed, item by item
+
+| TRIPOD+AI item | V2 | What V3 did | Result |
+|---|---|---|---|
+| 1 Title | 🟡 | New title, below | ✅ |
+| 2 Abstract | 🟡 | TRIPOD+AI for Abstracts version, below | ✅ |
+| 6 Participants | 🟡 | Patient characteristics table from GDC (notebook 10, section 2) | Median age 60 (IQR 52–67); 52% female; 88% white; 47% retroperitoneal. **Sex is unbalanced between classes: 73% of LMS patients are female against 30% of DDLPS**, a possible confounder |
+| 8 Outcome | 🟡 | Reference standard stated, below | ✅ |
+| 10 Sample size | ❌ | Riley et al. 2020 minimum sample size (section 7) | Even 5 parameters need about 375 patients; 2048 features need about 153,000. **60 is far too small**; regularisation (C = 0.1) and cross-validation reduce, but do not remove, overfitting |
+| 11 Missing data | 🟡 | One pre-set exclusion rule stated (section 3) | Unreadable file, or fewer than 3 tissue tiles. No imputation |
+| 14 Fairness | ❌ | AUC by sex, age and race with bootstrap 95% CI (section 6) | Female 0.90 (0.72–1.00), male 0.73 (0.48–0.94); under 60 years 0.90 (0.75–1.00), 60 and over 0.74 (0.56–0.89); white 0.84 (0.72–0.93); only 7 non-white or not-reported patients, too few for an AUC. **Intervals overlap; the data cannot show fairness or unfairness** |
+| 15 Model output | 🟡 | Sensitivity and specificity from 0.2 to 0.8 (section 5) | At 0.5: 0.70 and 0.70. At 0.3: 0.83 and 0.60. At 0.7: 0.67 and 0.80. The threshold must be set with pathologists, with an abstain zone |
+| 17 Ethics | 🟡 | Statement, below | ✅ |
+| 20 Participant flow | 🟡 | Flow diagram, figure 22 | ✅ |
+| 23 Performance | 🟡 | Calibration (section 4, figure 23) | **Calibration slope 0.42 (95% CI 0.27–0.71): the model is overconfident.** Intercept −0.03, Brier score 0.206. Probabilities need recalibration before clinical use |
+
+![Participant and slide flow](technical/figures/fig22_participant_flow.png)
+
+![Calibration of out-of-fold predictions](technical/figures/fig23_calibration.png)
+
+![Discrimination by subgroup](technical/figures/fig24_fairness.png)
+
+**New title (item 1).** *Development, internal validation and external multi-laboratory testing of an H&E-based prediction model to distinguish leiomyosarcoma from dedifferentiated liposarcoma: a proof of concept on open data.*
+
+**Abstract in TRIPOD+AI form (item 2).** *Objective:* to predict dedifferentiated liposarcoma versus leiomyosarcoma from the routine H&E slide, to guide the first molecular test. *Design and data:* model development with 5-fold cross-validation on 60 TCGA-SARC patients (30 per class, one diagnostic slide each); external testing on 113 slides of one LMS and one myxoid liposarcoma block stained in 30 NHS laboratories and scanned on two scanners (Chai et al., 2026). *Predictors:* ImageNet ResNet50 features of 224-pixel tissue tiles, averaged per slide. *Model:* L2-regularised logistic regression. *Results:* out-of-fold AUC 0.82 (95% CI 0.70–0.92); calibration slope 0.42; external LMS called LMS on 0 of 56 slides, with no call changing between scanners; leave-laboratory-out fine-tuning raised this to 94% on unseen laboratories at a cost of TCGA AUC (0.78). *Conclusion:* the signal is real but the model is small, overconfident and has not been tested on new patients; it is not ready for clinical use.
+
+**Outcome and reference standard (item 8).** The label is the primary diagnosis recorded for each case in the NCI Genomic Data Commons for the TCGA-SARC project ([Cancer Genome Atlas Research Network, Cell 2017](https://doi.org/10.1016/j.cell.2017.10.014)). We did not re-review the slides, so any labelling error in TCGA passes into our model.
+
+**Ethics (item 17).** All data are public and de-identified: TCGA-SARC through the GDC open-access tier, and the Chai et al. 2026 dataset under CC BY 4.0. No new patients were recruited and no identifiable data were used, so no research ethics approval was needed for this proof of concept. Any study using NHS or Taiwanese tissue will need its own approvals.
+
+##### 14.2 TRIPOD+AI after V3
+
+| | ✅ | 🟡 | Not done |
+|---|---|---|---|
+| V2 (section 13, corrected) | 15 | 10 | 2 |
+| **V3** | **26** | **1** | **0** |
+
+The one item still partly done is 19, patient and public involvement. "Done" in TRIPOD+AI means *reported*. It does not mean the result is good: the calibration, sample size and fairness results above are weaknesses that are now reported honestly. **PROBAST+AI stays at overall high risk of bias**, because the participants and analysis domains need new data, not new reporting.
+
+##### 14.3 What we cannot fix now, and the plan
+
+| Gap | Why it cannot be fixed now | Next step |
+|---|---|---|
+| External data from many patients (PROBAST+AI participants; TRIPOD+AI 10, 23) | The multi-lab set has one patient per tumour type | Multi-patient, multi-site data from UCL and RNOH (Jianan Chen's team), with DDLPS, whole patients held out, and calibration measured externally |
+| UK and Asian populations (PROBAST+AI applicability; TRIPOD+AI 14) | TCGA is a US research cohort, 88% white | UCL and RNOH first; Taiwan National Biobank Consortium application for diversity and molecular data |
+| Sex imbalance between classes | Fixed by the TCGA cohort | Match or stratify by sex in the multi-patient set |
+| Comparison with pathologists (Asopa's methodology question) | Needs pathologists to take part | Reader study at a sarcoma centre, which is the start of DECIDE-AI (stage 4) |
+| Patient and public involvement during development (TRIPOD+AI 19) | Development is finished | PPIE group from the next stage onwards (business case, section B16) |
+| Registered protocol | Cannot be registered after the fact | Register the multi-patient validation protocol on OSF before it starts |
+| DECIDE-AI, SPIRIT-AI, CONSORT-AI | Earlier stages first | Stage 4, then a randomised trial (stage 5) |
+
+Full write-up in `submission_document_v5.pdf`, Technical §14.
 
 ### 3. Implementation in the clinical setting
 
