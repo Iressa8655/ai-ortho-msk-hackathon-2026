@@ -6,6 +6,21 @@ Team workspace for the **AI in Orthopaedics and MSK 2026** conference hackathon 
 
 **Try it:** <https://iressa-sarcoma-triage-demo.static.hf.space/> (Hugging Face Space, runs in your browser). Upload an H&E overview image or click one of six TCGA-SARC slides to get a subtype probability. Source and details in [`demo/`](demo/).
 
+## Versions: what changed in the model and in the report
+
+**Read this first: `submission_document_v6.pdf`** is the current full write-up. Older PDFs are kept unchanged for the record.
+
+| Report | Date | Model work | What the report added |
+|---|---|---|---|
+| v1 (`_old_submission_document_v1_1001.pdf`) | 1 Oct 2026 | Baseline: frozen ResNet50 + logistic regression on 60 TCGA-SARC patients, out-of-fold AUC 0.82 | First draft: executive summary, medical, technical and business parts |
+| v2 (`submission_document_v2.pdf`) | 8 Oct 2026 | Robustness checks, third and fourth class, resolution, Macenko (notebooks 03 to 07) | The submitted version |
+| v3 (`submission_document_v3.pdf`) | 26 Nov 2026 | **V2**: frozen model tested on one tumour block stained in 30 NHS labs, two scanners (notebook 08). **V2.1**: leave-lab-out fine-tuning and OOD flag (notebook 09) | Technical §11 and §12 appended; Taiwan NBCT application noted |
+| v4 (`submission_document_v4.pdf`) | 27 Nov 2026 | None | §13: self-assessment against TRIPOD+AI, PROBAST+AI, DECIDE/SPIRIT/CONSORT-AI, Asopa's five questions, Biodesign, IDEAL, NASSS, NICE ESF |
+| v5 (`submission_document_v5.pdf`) | 27 Nov 2026 | **V3**: notebook 10 fixes the TRIPOD+AI gaps: calibration slope, patient table, flow diagram, threshold table, subgroup AUC, Riley sample size | §14 appended; v4 tally corrected (15/10/2, not 16/8/3) |
+| **v6 (`submission_document_v6.pdf`)** | 27 Nov 2026 | None | **Full rewrite**: TRIPOD+AI title; executive summary with all results and a version table; §11 to §14 built into the main text from the vault; patient characteristics in §2; limitations in §8 extended (one external patient, sample size, overconfidence, sex imbalance); §9 calibration reading corrected (overconfident, slope 0.42, not under-confident); Taiwan NBCT reframed as diversity and molecular data, external validation moved to multi-patient UCL and RNOH data |
+
+**Where the model stands.** Stage 3 of the AI research pathway (external validation), half done. TRIPOD+AI: 26 of 27 items reported (PPI outstanding). PROBAST+AI: high risk of bias, because the gaps need new patients, not new reporting. Next: multi-patient, multi-site data from UCL and RNOH; a reader study against pathologists; then DECIDE-AI.
+
 ## Hackathon brief
 
 > **"Formulate an AI based project to improve efficiency in your country's Healthcare system for MSK patients"**
@@ -61,7 +76,7 @@ Millennium Point, Curzon Street, Birmingham, B4 7AP (nearest stations: Moor Stre
 
 ## V1 → V2
 
-V1 is the submission of 8 October 2026 (`submission_document_v2.pdf`). The latest write-up is `submission_document_v5.pdf` (V2, V2.1, the guideline self-assessment and the V3 fixes). V2 adds one experiment, an external multi-lab, multi-scanner check, for the talk on 1 December 2026. It is organised by the four marking criteria of the Info Pack (p.3).
+V1 is the submission of 8 October 2026 (`submission_document_v2.pdf`). The latest write-up is `submission_document_v6.pdf`; see *Versions* above. V2 adds one experiment, an external multi-lab, multi-scanner check, for the talk on 1 December 2026. It is organised by the four marking criteria of the Info Pack (p.3).
 
 ### 1. Understanding of the problem statement
 
@@ -173,7 +188,7 @@ We scored V1, V2 and V2.1 against the reporting guidelines that match each stage
 | 20 | Participant flow | 🟡 | Counts given (119 to 113); no flow diagram |
 | 21 | Model development | ✅ | Notebook 01, sections 6 and 7 |
 | 22 | Model specification | ✅ | Full code public |
-| 23 | Performance | 🟡 | Discrimination with CI; calibration not reported |
+| 23 | Performance | 🟡 | Discrimination with CI; calibration only as a reliability diagram and Brier score, no slope or intercept |
 | 24 | Model updating | ✅ | V2.1 fine-tuning (notebook 09) |
 | 25 | Interpretation | ✅ | "Stable but stably wrong" |
 | 26 | Limitations | ✅ | One external patient; no external DDLPS |

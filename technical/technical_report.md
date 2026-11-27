@@ -28,6 +28,7 @@ The design choice behind every step is the same: the smallest thing that proves 
 **What is read.** Only the lowest pyramid level of each slide, fetched over HTTP range requests with `fetch_overviews.py`, about 30 seconds per slide. The whole dataset is sixty small PNG files instead of sixty gigabytes, which is why anyone can rerun the notebook. Figure 11 shows two overviews per class.
 
 ![Slide overviews, lowest pyramid level, two per class](technical/figures/fig1_example_overviews.png)
+**Patient characteristics.** Clinical data from the public GDC API (notebook 10): median age 60 years (IQR 52 to 67), 52 per cent female, 88 per cent white, 47 per cent retroperitoneal. Sex is unbalanced between classes, 73 per cent female for LMS against 30 per cent for DDLPS. The label is the primary diagnosis recorded in the GDC for each TCGA-SARC case ([Cancer Genome Atlas Research Network, Cell 2017](https://doi.org/10.1016/j.cell.2017.10.014)); the slides were not re-reviewed.
 
 ## 3. Tiling and tissue mask
 
@@ -94,11 +95,23 @@ Figure 15 is the demo after one bundled TCGA-SARC slide has been analysed.
 
 **Limitations, stated plainly.**
 
-1. Sixty patients and two subtypes in the headline model, ninety and three in the extension (section 9). This proves the pipeline runs end to end on open data. It is not a clinical result.
-2. Overview resolution only, roughly 16 times downsampled from the scan. Nuclear detail is invisible. One level up changes nothing with the present pooling (section 9), so resolution must be raised together with attention pooling and pathology-trained features, not alone.
-3. Smallest-file selection bias. The sixty slides are the smallest per class. A random cohort of the same size gives the same AUC within its interval (section 9), so the bias did not make the result, but it is still a bias in which tumours were seen.
-4. A single scanning programme (TCGA). Stain and scanner variation between hospitals is untested.
-5. Mean pooling. Informative regions are averaged with uninformative ones, which is exactly what section 6 shows.
+1. Sixty patients and two subtypes in the headline model, ninety and three in the extension (section 9). 
+ This proves the pipeline runs end to end on open data. 
+ It is not a clinical result. 
+2. Overview resolution only, roughly 16 times downsampled from the scan. 
+ Nuclear detail is invisible. 
+ One level up changes nothing with the present pooling (section 9), so resolution must be raised together with attention pooling and pathology-trained features, not alone. 
+3. Smallest-file selection bias. 
+ The sixty slides are the smallest per class. 
+ A random cohort of the same size gives the same AUC within its interval (section 9), so the bias did not make the result, but it is still a bias in which tumours were seen. 
+4. A single scanning programme (TCGA) for training. 
+ The external test across 30 NHS laboratories (section 11) found the model stable across laboratories and scanners but wrong on the external tumour, and that set holds one patient per tumour type. 
+5. Mean pooling. 
+ Informative regions are averaged with uninformative ones, which is exactly what section 6 shows.
+6. Too few patients. 
+ The minimum sample size of Riley and colleagues needs about 375 patients even for five parameters (section 14). 
+7. Overconfident probabilities, calibration slope 0.42 (section 14). 
+8. Sex is unbalanced between the classes: 73 per cent of LMS patients are female against 30 per cent of DDLPS, so part of the signal may follow sex (section 14).
 
 **Scope.** The code in `technical/` is a proof of concept on open TCGA-SARC data, built so that any reviewer can rerun it on a laptop and get the same numbers. It shows that the H&E image alone separates common sarcoma subtypes. The production model is a larger version of the same pipeline, not a different product: moving to it changes the data and the model, not where the tool sits in the pathway or who acts on its output. The table maps each limitation to the change that removes it.
 
@@ -110,8 +123,8 @@ Figure 15 is the demo after one bundled TCGA-SARC slide has been analysed.
 | 60 TCGA patients, 2 subtypes | Multi-hospital cohort, fusion-defined subtypes included |
 | Cross-validation only | External validation on held-out hospitals, calibration, subgroup audit |
 
-The multi-hospital validation set and the robustness gate before any clinical use are described in the business case.
-**Reporting standard.** The baseline is reported against the items of TRIPOD+AI, the 2024 reporting guideline for prediction models that use machine learning ([Collins and colleagues, BMJ 2024](https://doi.org/10.1136/bmj-2023-078378)): data source and eligibility (section 2), predictors and outcome (sections 3 to 5), sample size and its limits (section 8), model building and internal validation (section 5), performance, uncertainty, calibration and robustness (section 9), and the fairness items not yet assessable on sixty TCGA patients. A completed TRIPOD+AI checklist will accompany the production model, not this prototype.
+The multi-hospital validation set and the robustness gate before any clinical use are described in the business case. 
+**Reporting standard.** The baseline is reported against the items of TRIPOD+AI, the 2024 reporting guideline for prediction models that use machine learning ([Collins and colleagues, BMJ 2024](https://doi.org/10.1136/bmj-2023-078378)): data source and eligibility (section 2), predictors and outcome (sections 3 to 5), sample size and its limits (section 8), model building and internal validation (section 5), performance, uncertainty, calibration and robustness (section 9), and the fairness items not yet assessable on sixty TCGA patients. The completed TRIPOD+AI self-assessment, and the fixes it led to, are in sections 13 and 14.
 
 ## 9. Robustness checks
 
@@ -125,7 +138,7 @@ One number, AUC 0.82 on 60 patients, invites eight questions about the data and 
 | How wide is the error on 0.82 | Bootstrap, 2,000 resamples of the 60 patients | 95 per cent interval **0.70 to 0.92** |
 | Was the split lucky | 5-fold cross-validation repeated with 20 seeds | mean 0.81, range 0.77 to 0.88; seed 42 is typical |
 | Could 60 patients give 0.8 by chance | Permutation null, 500 label shuffles | null mean 0.50, 95th percentile 0.65; real 0.82, **p = 0.002** |
-| Are the probabilities calibrated | Reliability diagram, 5 bins, Brier score | Brier **0.21**; mild under-confidence in the middle bins (Figure 17) |
+| Are the probabilities calibrated | Reliability diagram, 5 bins, Brier score | Brier **0.21**; overconfident, slope 0.42 (section 14) (Figure 17) |
 | Colour or tissue | Hue, saturation and brightness perturbation, out-of-fold scoring | 2 to 4 of 60 calls flip; AUC 0.78 to 0.83 against 0.82 unperturbed |
 | Did the smallest-file shortcut make the result | 30 + 30 patients drawn at random instead of the 30 smallest files per class, notebook 05 | AUC **0.81** (0.69 to 0.91) against 0.82 (0.70 to 0.92); 36 of the 60 patients overlap, because many patients only have one small slide |
 | Does a third, harder class break it | 30 undifferentiated pleomorphic sarcoma (UPS) patients added, three-class logistic regression, notebook 05 | macro one-versus-rest AUC **0.83** on 90 patients (LMS 0.82, DDLPS 0.83, UPS 0.83), accuracy 0.67 against 0.33 chance (Figure 20) |
@@ -139,7 +152,7 @@ One number, AUC 0.82 on 60 patients, invites eight questions about the data and 
 
 ![Reliability diagram, five quantile bins, Brier score 0.21](technical/figures/fig7_calibration.png)
 
-**Calibration.** The head is strongly regularised (C = 0.1), so probabilities are pulled toward 0.5 and the curve is slightly under-confident in the middle. For triage this is the safer direction: a 0.6 means at least 0.6. Calibration will be refitted on the production cohort, where the abstain threshold is set.
+**Calibration.** The reliability diagram is read correctly only with a calibration slope, which was added in V3 (section 14). The slope is 0.42 (95% CI 0.27 to 0.71), so the model is overconfident: its probabilities sit too close to 0 or 1. The October version of this paragraph called it mildly under-confident, which was wrong. Probabilities must be recalibrated on the production cohort before they are shown to a pathologist, together with the abstain threshold.
 
 **Stain and scanner.** The synthetic perturbations shift the mean probability by 0.03 to 0.07 and flip at most 4 of 60 calls; brightening is the most damaging (AUC 0.78). At overview resolution the features are mostly tissue-driven, but this is a synthetic test, not real inter-laboratory variation. The 30-hospital, 3-scanner dataset in the business case is the real gate, and the published sarcoma foundation-model result that falls from 0.94 to 0.47 across institutions is why that gate exists.
 
@@ -216,4 +229,286 @@ python -m http.server 8765
 Then open <http://localhost:8765/>, drop an H&E overview image or click one of the six bundled TCGA-SARC slides. The model runs in the browser in a few seconds and shows the subtype probabilities and the panel it would order first. `demo/README.md` explains the files.
 
 Seed 42 is fixed in every notebook. `requirements-lock.txt` lists the exact package versions of the submitted run, and `run_all.py --check` prints the MD5 of every figure and data file so a rerun can be compared line by line. Features and overviews are cached under `technical/data/` after the first run.
+
+## 11. V2: external multi-lab, multi-scanner check
+
+This section was added after submission, for the conference talk on 1 December 2026. Every number below comes from `technical/08_external_multilab_validation.ipynb` (built by `technical/build_external_notebook.py`, run with seed 42), and the section of that notebook is given for each result.
+
+### 11.1 Method
+
+**The V1 model was frozen.** The pipeline of notebook 01 (224 px tissue tiles, frozen ImageNet ResNet50, mean-pooled slide features, logistic regression with C = 0.1) was fitted once on all 60 TCGA-SARC patients (30 LMS, 30 DDLPS). It was then applied to the external slides with no retraining, recalibration or threshold change. The threshold stayed at 0.5, so P(DDLPS) < 0.5 counts as a call of LMS.
+
+**External set.** We used the multi-lab, multi-scanner sarcoma dataset of Chai, Chen and colleagues at UCL and the Royal National Orthopaedic Hospital ([dataset page](https://bhchai.com/visualise_scan_stain_efffects/dataset.html); Kaggle, CC BY 4.0; Chai B, Chen J, Cool P, et al., Flanagan AM, *J Pathol Clin Res* 2026;12(2):e70080, [PMC12932120](https://pmc.ncbi.nlm.nih.gov/articles/PMC12932120/)). For each of 14 tumour types, serial sections were cut from one tissue block. Each section was H&E-stained in a different NHS laboratory and scanned on a Leica Aperio GT450, a Hamamatsu NanoZoomer S360 and a 3D-Histech Pannoramic 1000.
+
+**Slides used.** LMS is the only tumour type shared with the baseline, and the dataset has no DDLPS. We therefore took the LMS block as the test case and the myxoid liposarcoma (MLS) block as an unseen-class probe, both on the Aperio and Hamamatsu scanners. That gave 119 slides: 29 LMS and 29 MLS on Aperio, 31 LMS and 30 MLS on Hamamatsu. Each slide was read one pyramid level at a time over HTTP range requests and resampled to 4.0 µm per pixel, close to the TCGA overview level (`technical/fetch_external.py`).
+
+**Exclusions.**
+
+| Slides | Count | Reason |
+|---|---|---|
+| Hamamatsu LMS h7, h12, h22 | 3 | Files over 4 GB; the NDPI header could not be parsed by `tifffile` |
+| Aperio LMS h31, Aperio MLS h3 and h31 | 3 | Fewer than 3 tissue tiles, the exclusion rule of notebook 01 (0 tiles each) |
+| All 3D-Histech slides | not read | `.mrxs` is a multi-file format that cannot be read one level at a time over HTTP |
+
+That left **113 slides: 56 LMS (28 Aperio, 28 Hamamatsu) and 57 MLS (27 Aperio, 30 Hamamatsu)** (notebook 08, §2 and §3).
+
+### 11.2 Results
+
+#### 11.2.1 External LMS: 0 of 56 called LMS
+
+| Scanner | n | Called LMS | Mean P(DDLPS) | SD | Range |
+|---|---|---|---|---|---|
+| Aperio | 28 | 0 | 0.956 | 0.052 | 0.819 to 0.998 |
+| Hamamatsu | 28 | 0 | 0.870 | 0.092 | 0.613 to 0.985 |
+
+The model called none of the 56 external LMS slides LMS (notebook 08, §4). All the slides come from one patient, so this is one external case seen 56 times. It is not an accuracy estimate.
+
+Figure 26 shows this.
+
+![Same LMS block stained in different NHS labs (Aperio)](technical/figures/fig17_external_lab_examples.png)
+
+Figure 27 shows this.
+
+![Baseline output for one LMS block across labs and scanners; the dashed line is the 0.5 threshold](technical/figures/fig18_external_lms_by_lab.png)
+
+#### 11.2.2 Rescoring at 8 µm per pixel
+
+About half the TCGA slides were scanned at 20x, so their overview level is nearer 8 µm per pixel than 4. When the external images were halved to about 8 µm per pixel, the result was still 0 of 56 called LMS. Mean P(DDLPS) was 0.964 at 8 µm per pixel against 0.913 at 4 µm per pixel (notebook 08, §4b). Image scale does not explain the failure.
+
+#### 11.2.3 Same lab, different scanner
+
+27 laboratories had the same glass slide scanned on both machines. Hamamatsu minus Aperio, P(DDLPS) shifted by −0.091 on average, 0.093 in absolute terms, and at most 0.229. **No call flipped between scanners** (notebook 08, §5). The scanner moves the probability, but this case sits far from the threshold.
+
+#### 11.2.4 An unseen tumour type: myxoid liposarcoma
+
+All 57 MLS slides were called DDLPS: 27 of 27 on Aperio (mean P(DDLPS) 0.990, SD 0.033) and 30 of 30 on Hamamatsu (mean 0.980, SD 0.021) (notebook 08, §6). MLS is not a class the model knows, so no call is correct. The model still gives no sign that it is outside its training range.
+
+#### 11.2.5 Feature distances: tissue or lab
+
+In standardised feature space, the mean distance between LMS slides across labs and scanners was 0.244 times the mean distance between LMS and MLS slides. The same ratio for MLS was 0.891 (notebook 08, §7). The LMS features stay tight across 28 labs and two scanners. The MLS features are spread out, because its pale myxoid stroma leaves between 3 and 316 tissue tiles per slide.
+
+Figure 28 shows this.
+
+![Slide features by tumour (colour) and scanner (shape), first two principal components](technical/figures/fig19_external_feature_pca.png)
+
+#### 11.2.6 Macenko stain normalisation
+
+To make the comparison fair, we retrained the model on the Macenko-normalised TCGA features cached in notebook 06 and normalised the external slides the same way. 5 of 56 LMS slides were then called LMS (4 Aperio, 1 Hamamatsu). However, the cross-lab SD of P(DDLPS) rose from 0.086 to 0.212 (notebook 08, §8). Normalisation moved the output towards uncertainty. It did not make the model more stable.
+
+Figure 29 shows this.
+
+![P(DDLPS) on the LMS slides, raw and Macenko-normalised, by scanner](technical/figures/fig20_external_macenko.png)
+
+### 11.3 Interpretation
+
+The baseline is stable across up to 28 NHS staining laboratories and two scanners, and no call flips between scanners. It is also stably wrong on this external case. The features keep the LMS slides close together, so the failure is not stain noise. The decision boundary learned from TCGA alone does not transfer to slides prepared in NHS laboratories. Two requirements follow for any deployment:
+
+- **Local validation before go-live.** Each site checks the model on its own stained and scanned slides.
+- **An out-of-distribution flag.** The model called an unseen tumour type DDLPS with probabilities near 0.99, so it must be able to say that a slide is outside what it knows.
+
+### 11.4 Why this matters clinically
+
+The James Lind Alliance Digital Health Technology in Trauma and Orthopaedics priority setting partnership placed this question third in its Top 10: "What is the best way to develop and test artificial intelligence and other digital health technologies so that they support safe, reliable and efficient patient care?" ([JLA](https://www.jla.nihr.ac.uk/priority-setting-partnerships/digital-health-technology-trauma-and-orthopaedics)). Omar Al-Doori's AIOM 2026 talk asks the same question for fracture imaging, in "Does a high AUC travel? External generalisability of AI for proximal femoral fracture detection: A systematic review". Our answer for H&E sarcoma triage is that a cross-validated AUC of 0.82 on TCGA did not travel to one external NHS case. That is the reason to test externally before any clinical claim is made.
+
+### 11.5 Why the model was not retrained on this set
+
+The external set has one patient per tumour type and no DDLPS. Training on it would put slides of the test patient into the training data, which is leakage, and there would be no independent patient left to evaluate on. The next step is multi-patient, multi-site data with both classes, from UCL and RNOH and from Taiwan (NBCT), with whole patients held out as the test set.
+
+### 11.6 Limitations
+
+- **One patient per tumour type.** We cannot tell domain shift apart from an atypical LMS case.
+- **No DDLPS.** No external AUC, sensitivity or specificity can be computed.
+- **Low resolution.** Like the baseline, the model reads about 4 µm per pixel, so nuclear detail is not visible.
+- **Two of three scanners.** 3D-Histech was not read, and three large Hamamatsu files were lost.
+- **Tissue mask.** The grey-level mask drops pale myxoid tissue, which leaves MLS slides with few tiles.
+- **Macenko estimation.** On the external slides the stain vectors were estimated from a 200,000-pixel random sample, whereas notebook 06 used the whole TCGA image.
+
+## 12. V2.1: fine-tuning on multi-lab data
+
+Every number below comes from `technical/09_finetune_multilab.ipynb` (built by `technical/build_finetune_notebook.py`, seed 42), which reuses the cached features of notebooks 01 and 08.
+
+**Read this first.** All 56 external LMS slides come from **one patient**, and so do all 57 MLS slides. A gain on held-out laboratories therefore measures robustness to laboratory staining and scanner. It does not measure generalisation to new patients, and the model may simply have learned this one patient.
+
+### 12.1 Design
+
+- **Leave-lab-out.** The 30 staining laboratories were split into 5 groups with GroupKFold, and both scanners' slides from a laboratory always stay together. Each split trains on four groups and tests on the held-out group. The laboratories were reshuffled 4 times, giving 20 splits, and every result is the mean ± SD over those splits. No laboratory appears in both training and test in any split (asserted in notebook 09, §3).
+- **Fine-tuning.** The logistic-regression head is retrained on the 60 TCGA patients plus the training laboratories' external LMS slides, labelled LMS. ResNet50 stays frozen. There are two weightings: *unweighted*, where each external slide counts as one sample, and *one-patient weight*, where all external training slides together carry the weight of one patient, because they are one patient.
+- **TCGA check.** The 5-fold out-of-fold cross-validation of notebook 01 is repeated with the external training slides added to every training fold.
+- **Unlabelled mean alignment.** External features are shifted so that the training laboratories' mean, computed without labels, equals the TCGA mean. The frozen TCGA model then scores the shifted features.
+- **Out-of-distribution flag.** A slide is flagged when its mean distance to its 5 nearest training slides, in standardised feature space, exceeds the 95th percentile of the training slides' own leave-one-out distances.
+
+### 12.2 Results
+
+| Method | Held-out-lab LMS called LMS | Held-out MLS called DDLPS | TCGA OOF AUC | TCGA DDLPS sensitivity at 0.5 |
+|---|---|---|---|---|
+| Frozen, V1 (before) | 0.000 ± 0.000 | 57 of 57 (§11.2.4) | 0.822 | 0.700 |
+| Fine-tune, unweighted | **1.000 ± 0.000** | 0.723 | 0.754 ± 0.005 | 0.682 ± 0.017 |
+| Fine-tune, one-patient weight | **0.941 ± 0.066** | 0.982 | 0.783 ± 0.002 | 0.750 ± 0.017 |
+| Mean alignment, no labels | **0.824 ± 0.103** | 0.735 | 0.822 (model unchanged) | 0.700 |
+
+The results come from notebook 09: §3 for the frozen model, §4 for held-out LMS and MLS, §5 for TCGA AUC and sensitivity, and §6 for mean alignment.
+
+Figure 30 shows this.
+
+![Held-out-lab LMS correct rate (left) and TCGA cross-validated AUC (right), mean ± SD over 20 leave-lab-out splits](technical/figures/fig21_finetune_leave_lab_out.png)
+
+**Out-of-distribution flag (notebook 09, §7).** No held-out LMS slide was flagged (0.000), and 0.562 ± 0.076 of held-out MLS slides were flagged. The figures are identical whether the reference set is TCGA alone or TCGA plus the training laboratories' LMS.
+
+### 12.3 Interpretation
+
+- Once the model has seen the same patient stained in other laboratories, it calls LMS correctly in laboratories it has never seen. Laboratory and scanner differences can be learned away.
+- Fine-tuning costs TCGA performance. The AUC falls from 0.822 to 0.754 unweighted, or 0.783 with one-patient weighting, because one patient's slides bend the decision boundary. With one-patient weighting, DDLPS sensitivity at 0.5 holds at 0.750 against 0.700.
+- Mean alignment needs no labels and leaves TCGA untouched, and it lifts held-out LMS to 0.824. But it also sends 0.735 of MLS to DDLPS, so it mostly moves all external slides together.
+- The simple flag never fires on the familiar LMS and catches just over half of the unseen MLS. That is useful, but it is not yet a safety net.
+
+### 12.4 Limitations and next steps
+
+- **One external patient per tumour type.** These are robustness numbers, not accuracy on new patients.
+- **Head only.** The backbone was not fine-tuned.
+- **External labels for LMS only.** There is no external DDLPS to balance them.
+- **Simple flag.** The OOD flag is not calibrated on multi-patient external data.
+- **Next steps.** Multi-patient, multi-site data with both classes and whole patients held out, from UCL and RNOH. NBCTSENTENCE
+
+## 13. Self-assessment against AI reporting guidelines and innovation frameworks
+
+We scored V1, V2 and V2.1 against the reporting guidelines that match each stage of AI research, following the stage table used by Vipin Asopa (stage 1–2 development and internal validation, stage 3 external validation: TRIPOD+AI; stage 4 early clinical evaluation: DECIDE-AI; stage 5 randomised trial: CONSORT-AI). Yes = done, Partly = partly done, No = not done.
+
+**Where we are.** Stage 3, half done. The model is transparent and reproducible and has been tested externally, but the external set comes from one patient, and calibration measures, subgroup fairness and a comparison with pathologists are missing.
+
+### 13.1 Summary
+
+| Checklist | Result | In one line |
+|---|---|---|
+| TRIPOD+AI, 27 items (Collins et al., BMJ 2024;385:e078378) | 15 yes, 10 partly, 2 no | Complete reporting; missing sample-size justification, calibration and fairness |
+| PROBAST+AI (Moons et al., BMJ 2025;388:e082505) | Overall high risk of bias | 60 training patients; one external patient |
+| Asopa, five questions for evaluating AI research | 1 yes, 3 partly, 1 no | Clinical need strongest; clinical impact not yet shown |
+| DECIDE-AI, SPIRIT-AI, CONSORT-AI | Not yet reached | Next stages |
+| Stanford Biodesign | Identify yes, Invent partly, Implement partly | |
+| IDEAL (McCulloch et al., Lancet 2009) | Stage 0, pre-clinical | |
+| NASSS (Greenhalgh et al., JMIR 2017) | 3 complex domains | Condition, organisation, embedding over time |
+| NICE Evidence Standards Framework | Tier C; evidence partial | |
+
+### 13.2 TRIPOD+AI, item by item
+
+| # | Item | Score | Evidence or gap |
+|---|---|---|---|
+| 1 | Title | Partly | Does not state "development and external validation of a prediction model" |
+| 2 | Abstract | Partly | Executive summary exists, not in TRIPOD+AI for Abstracts form |
+| 3 | Background | Yes | Medical part: up to 21-day fusion test wait, unplanned excision |
+| 4 | Objectives | Yes | Development and external validation |
+| 5 | Data source | Yes | TCGA-SARC; Chai et al. 2026 multi-lab dataset (CC BY 4.0) |
+| 6 | Participants | Partly | Eligibility given; no table of patient characteristics |
+| 7 | Data preparation | Yes | Tiling, tissue mask, Macenko (notebooks 01, 06) |
+| 8 | Outcome | Partly | Labels from TCGA; reference standard not described |
+| 9 | Predictors | Yes | ResNet50 features of 224 px tiles |
+| 10 | Sample size | No | No justification for 60 patients |
+| 11 | Missing data | Partly | Six excluded external slides reported; no general rule |
+| 12 | Analytical methods | Yes | Stratified 5-fold CV, seed 42, bootstrap CI, permutation p = 0.002 |
+| 13 | Class imbalance | Yes | Balanced 30/30 |
+| 14 | Fairness | No | No performance by sex, age or ethnicity |
+| 15 | Model output | Partly | P(DDLPS); threshold of 0.5 not justified |
+| 16 | Training versus evaluation | Yes | External differences stated: labs, scanners, one patient (notebook 08) |
+| 17 | Ethics | Partly | Open data; no statement on approval or exemption |
+| 18 | Open science | Yes | Code, notebooks, lock file and data public; no registered protocol |
+| 19 | Patient and public involvement | Partly | PPIE plan written; none during development |
+| 20 | Participant flow | Partly | Counts given (119 to 113); no flow diagram |
+| 21 | Model development | Yes | Notebook 01, sections 6 and 7 |
+| 22 | Model specification | Yes | Full code public |
+| 23 | Performance | Partly | Discrimination with CI; calibration shown only as a reliability diagram and Brier score (section 9), with no slope or intercept |
+| 24 | Model updating | Yes | V2.1 fine-tuning (notebook 09) |
+| 25 | Interpretation | Yes | "Stable but stably wrong" |
+| 26 | Limitations | Yes | One external patient; no external DDLPS |
+| 27 | Usability in context | Yes | Clinical implementation part, browser demo |
+
+Item names follow the structure of TRIPOD+AI; they will be checked word for word against the published checklist before any journal submission.
+
+### 13.3 PROBAST+AI
+
+| Domain | Risk of bias | Reason |
+|---|---|---|
+| Participants and data | High | TCGA is a US research cohort; one external patient |
+| Predictors | Low | H&E is available at referral |
+| Outcome | Unclear | TCGA labels; confirmation method not reported |
+| Analysis | High | n = 60; no calibration; tiny external sample |
+| Overall | High | |
+| Applicability | Some concern | Two subtypes; UK population untested |
+
+### 13.4 Asopa's five questions
+
+| Question | Score | Our answer |
+|---|---|---|
+| Clinical relevance | Yes | James Lind Alliance T&O Digital Health priority 3; fusion test up to 21 days |
+| Data quality | Partly | Trusted public data, not representative of the UK; bias unchecked |
+| Methodology | Partly | One slide per patient, so no patient-level leakage; no comparison with pathologists |
+| Validation | Partly | External test across 30 labs done, one patient, and it failed |
+| Clinical impact | No | Not yet shown |
+
+### 13.5 What we fix next
+
+1. **Multi-patient, multi-site external data** from UCL and RNOH, including DDLPS, with whole patients held out.
+2. **Calibration, subgroup fairness and a sample-size justification**, partly possible with the current notebooks.
+3. **A reader study against pathologists**, which answers "how does it compare with current practice" and opens stage 4 (DECIDE-AI).
+
+## 14. V3: fixing what the guideline self-assessment found
+
+**What happened, in order.** V1 built the model on TCGA. V2 tested it on 30 NHS laboratories and fine-tuned it (V2.1). We then marked ourselves against TRIPOD+AI and PROBAST+AI (section 13). That found 12 TRIPOD+AI items that were only partly reported or not reported. V3 fixes every item that can be fixed with the data we already have, and states plainly what cannot be fixed yet and what we will do next. Nothing was retrained. Every number below comes from `technical/10_tripod_gaps.ipynb` (built by `technical/build_tripod_notebook.py`, seed 42), which reads the out-of-fold predictions of notebook 01 and public clinical data from the GDC API (`technical/fetch_clinical.py`).
+
+**Corrections made in this version.** PDF v4 summarised the TRIPOD+AI table as 16 done, 8 partly done and 3 not done; counting its rows gives 15, 10 and 2, as in section 13. Section 9 of the October submission read the reliability diagram as mildly under-confident; the calibration slope below shows the model is in fact overconfident, and section 9 now says so.
+
+### 14.1 What V3 fixed, item by item
+
+| TRIPOD+AI item | V2 | What V3 did | Result |
+|---|---|---|---|
+| 1 Title | Partly | New title, below | Done |
+| 2 Abstract | Partly | TRIPOD+AI for Abstracts version, below | Done |
+| 6 Participants | Partly | Patient characteristics table from GDC (notebook 10, section 2) | Median age 60 (IQR 52–67); 52% female; 88% white; 47% retroperitoneal. **Sex is unbalanced between classes: 73% of LMS patients are female against 30% of DDLPS**, a possible confounder |
+| 8 Outcome | Partly | Reference standard stated, below | Done |
+| 10 Sample size | No | Riley et al. 2020 minimum sample size (section 7) | Even 5 parameters need about 375 patients; 2048 features need about 153,000. **60 is far too small**; regularisation (C = 0.1) and cross-validation reduce, but do not remove, overfitting |
+| 11 Missing data | Partly | One pre-set exclusion rule stated (section 3) | Unreadable file, or fewer than 3 tissue tiles. No imputation |
+| 14 Fairness | No | AUC by sex, age and race with bootstrap 95% CI (section 6) | Female 0.90 (0.72–1.00), male 0.73 (0.48–0.94); under 60 years 0.90 (0.75–1.00), 60 and over 0.74 (0.56–0.89); white 0.84 (0.72–0.93); only 7 non-white or not-reported patients, too few for an AUC. **Intervals overlap; the data cannot show fairness or unfairness** |
+| 15 Model output | Partly | Sensitivity and specificity from 0.2 to 0.8 (section 5) | At 0.5: 0.70 and 0.70. At 0.3: 0.83 and 0.60. At 0.7: 0.67 and 0.80. The threshold must be set with pathologists, with an abstain zone |
+| 17 Ethics | Partly | Statement, below | Done |
+| 20 Participant flow | Partly | Flow diagram, figure 22 | Done |
+| 23 Performance | Partly | Calibration slope and intercept added to the October reliability diagram (notebook 10, section 4) | **Calibration slope 0.42 (95% CI 0.27–0.71): the model is overconfident.** Intercept −0.03, Brier score 0.206. Probabilities need recalibration before clinical use |
+
+Figure 31 shows this.
+
+![Participant and slide flow](technical/figures/fig22_participant_flow.png)
+
+Figure 32 shows this.
+
+![Calibration of out-of-fold predictions](technical/figures/fig23_calibration.png)
+
+Figure 33 shows this.
+
+![Discrimination by subgroup](technical/figures/fig24_fairness.png)
+
+**New title (item 1).** *Development, internal validation and external multi-laboratory testing of an H&E-based prediction model to distinguish leiomyosarcoma from dedifferentiated liposarcoma: a proof of concept on open data.*
+
+**Abstract in TRIPOD+AI form (item 2).** *Objective:* to predict dedifferentiated liposarcoma versus leiomyosarcoma from the routine H&E slide, to guide the first molecular test. *Design and data:* model development with 5-fold cross-validation on 60 TCGA-SARC patients (30 per class, one diagnostic slide each); external testing on 113 slides of one LMS and one myxoid liposarcoma block stained in 30 NHS laboratories and scanned on two scanners (Chai et al., 2026). *Predictors:* ImageNet ResNet50 features of 224-pixel tissue tiles, averaged per slide. *Model:* L2-regularised logistic regression. *Results:* out-of-fold AUC 0.82 (95% CI 0.70–0.92); calibration slope 0.42; external LMS called LMS on 0 of 56 slides, with no call changing between scanners; leave-laboratory-out fine-tuning raised this to 94% on unseen laboratories at a cost of TCGA AUC (0.78). *Conclusion:* the signal is real but the model is small, overconfident and has not been tested on new patients; it is not ready for clinical use.
+
+**Outcome and reference standard (item 8).** The label is the primary diagnosis recorded for each case in the NCI Genomic Data Commons for the TCGA-SARC project ([Cancer Genome Atlas Research Network, Cell 2017](https://doi.org/10.1016/j.cell.2017.10.014)). We did not re-review the slides, so any labelling error in TCGA passes into our model.
+
+**Ethics (item 17).** All data are public and de-identified: TCGA-SARC through the GDC open-access tier, and the Chai et al. 2026 dataset under CC BY 4.0. No new patients were recruited and no identifiable data were used, so no research ethics approval was needed for this proof of concept. Any study using NHS or Taiwanese tissue will need its own approvals.
+
+### 14.2 TRIPOD+AI after V3
+
+| | Done | Partly | Not done |
+|---|---|---|---|
+| V2 (section 13, corrected) | 15 | 10 | 2 |
+| **V3** | **26** | **1** | **0** |
+
+The one item still partly done is 19, patient and public involvement. "Done" in TRIPOD+AI means *reported*. It does not mean the result is good: the calibration, sample size and fairness results above are weaknesses that are now reported honestly. **PROBAST+AI stays at overall high risk of bias**, because the participants and analysis domains need new data, not new reporting.
+
+### 14.3 What we cannot fix now, and the plan
+
+| Gap | Why it cannot be fixed now | Next step |
+|---|---|---|
+| External data from many patients (PROBAST+AI participants; TRIPOD+AI 10, 23) | The multi-lab set has one patient per tumour type | Multi-patient, multi-site data from UCL and RNOH (Jianan Chen's team), with DDLPS, whole patients held out, and calibration measured externally |
+| UK and Asian populations (PROBAST+AI applicability; TRIPOD+AI 14) | TCGA is a US research cohort, 88% white | UCL and RNOH first; Taiwan National Biobank Consortium application for diversity and molecular data |
+| Sex imbalance between classes | Fixed by the TCGA cohort | Match or stratify by sex in the multi-patient set |
+| Comparison with pathologists (Asopa's methodology question) | Needs pathologists to take part | Reader study at a sarcoma centre, which is the start of DECIDE-AI (stage 4) |
+| Patient and public involvement during development (TRIPOD+AI 19) | Development is finished | PPIE group from the next stage onwards (business case, section B16) |
+| Registered protocol | Cannot be registered after the fact | Register the multi-patient validation protocol on OSF before it starts |
+| DECIDE-AI, SPIRIT-AI, CONSORT-AI | Earlier stages first | Stage 4, then a randomised trial (stage 5) |
 

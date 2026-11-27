@@ -116,7 +116,7 @@ def extract_english(page):
     english = strip_her_comments(english, page.name)
     english = strip_block_ids(english)
     # vault 用「一句一行＋兩個空白」排版，組 PDF 前接回成段落（2026-11-27）
-    english = re.sub(r"  \n(?=[^\s#!|>*\-\d])", " ", english)
+    english = re.sub(r"(?<=[.?!:;)\"'*`]) +\n(?=[^\s#!|>*\-\d])", " ", english)
     return convert_wikilink_images(english.rstrip()) + "\n\n"
 
 
@@ -273,7 +273,7 @@ def assemble():
 def build_pdf():
     env = dict(os.environ)
     env["PATH"] = XELATEX_DIR + os.pathsep + env["PATH"]
-    out = REPO / "submission_document_v2.pdf"
+    out = REPO / os.environ.get("PDF_NAME", "submission_document_v2.pdf")
     # PDF 用縮圖（最寬 1400 px、JPEG 80），md 原檔留原圖給 zip
     tmp_dir = REPO / "_build"; tmp_dir.mkdir(exist_ok=True)
     tmp_files = []
