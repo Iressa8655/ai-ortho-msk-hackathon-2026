@@ -115,6 +115,8 @@ def extract_english(page):
     english = strip_callouts(match.group(1))
     english = strip_her_comments(english, page.name)
     english = strip_block_ids(english)
+    # vault 用「一句一行＋兩個空白」排版，組 PDF 前接回成段落（2026-11-27）
+    english = re.sub(r"  \n(?=[^\s#!|>*\-\d])", " ", english)
     return convert_wikilink_images(english.rstrip()) + "\n\n"
 
 
