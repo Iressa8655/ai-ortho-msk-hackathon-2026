@@ -14,6 +14,12 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 VAULT = Path(r"C:\Users\User\Dropbox\Iressa's note\Projects"
              r"\AI in Orthopaedics Hackathon 2026\Submission review")
+
+
+def _vglob(pattern):
+    """在四個評分子資料夾裏找頁面，跳過 _retired（2026-11-27 搬家後）。"""
+    return [p for p in VAULT.rglob(pattern) if "_retired" not in p.parts[-2]
+            and not any(part.startswith("_retired") for part in p.relative_to(VAULT).parts)]
 PANDOC = r"C:\Users\User\AppData\Local\Pandoc\pandoc.exe"
 XELATEX_DIR = r"C:\Users\User\AppData\Local\Programs\MiKTeX\miktex\bin\x64"
 
@@ -210,7 +216,7 @@ FIVE_CASES = [
 
 
 def page_for(key):
-    hits = sorted(VAULT.glob(f"{key} [A-F]. *.md")) or sorted(VAULT.glob(f"{key} *.md"))
+    hits = sorted(_vglob(f"{key} [A-F]. *.md"), key=lambda p: p.name) or sorted(_vglob(f"{key} *.md"), key=lambda p: p.name)
     if not hits:
         raise SystemExit(f"missing page for {key}")
     return hits[0]
@@ -224,7 +230,7 @@ def assemble_business_case():
     parts = []
     number = 0
     listed = {k for _, _, keys in FIVE_CASES for k in keys}
-    unlisted = [p.name for p in VAULT.glob("B[0-9][0-9] *.md") if p.name[:3] not in listed]
+    unlisted = [p.name for p in _vglob("B[0-9][0-9] *.md") if p.name[:3] not in listed]
     if unlisted:
         print("warning: B pages not placed in any case:", unlisted)
     for title, lead, keys in FIVE_CASES:
@@ -246,7 +252,7 @@ def assemble_business_case():
 def assemble():
     assembled = {}
     for prefix, target in TARGETS.items():
-        pages = sorted(VAULT.glob(f"{prefix}[0-9][0-9] *.md"))
+        pages = sorted(_vglob(f"{prefix}[0-9][0-9] *.md"), key=lambda p: p.name)
         if not pages:
             continue
         if prefix == "B":

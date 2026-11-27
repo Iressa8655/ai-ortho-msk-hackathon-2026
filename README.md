@@ -61,7 +61,7 @@ Millennium Point, Curzon Street, Birmingham, B4 7AP (nearest stations: Moor Stre
 
 ## V1 → V2
 
-V1 is the submission of 8 October 2026 (`submission_document_v2.pdf`). V2 adds one experiment, an external multi-lab, multi-scanner check, for the talk on 1 December 2026. It is organised by the four marking criteria of the Info Pack (p.3).
+V1 is the submission of 8 October 2026 (`submission_document_v2.pdf`). The latest write-up is `submission_document_v4.pdf` (V2, V2.1 and the guideline self-assessment). V2 adds one experiment, an external multi-lab, multi-scanner check, for the talk on 1 December 2026. It is organised by the four marking criteria of the Info Pack (p.3).
 
 ### 1. Understanding of the problem statement
 
@@ -127,6 +127,88 @@ All 56 external LMS slides come from **one patient**, so the gains below measure
 The k-nearest-neighbour out-of-distribution flag fired on 0.000 of held-out LMS and 0.562 ± 0.076 of held-out MLS (notebook 09, §7). Laboratory and scanner differences can be learned away, but one patient's slides cost TCGA AUC. Full write-up in PDF v3 Technical §12.
 
 ![Leave-lab-out fine-tuning](technical/figures/fig21_finetune_leave_lab_out.png)
+
+#### V2.2: self-assessment against AI reporting guidelines and innovation frameworks
+
+We scored V1, V2 and V2.1 against the reporting guidelines that match each stage of AI research, following the stage table used by Vipin Asopa (stage 1–2 development and internal validation, stage 3 external validation: TRIPOD+AI; stage 4 early clinical evaluation: DECIDE-AI; stage 5 randomised trial: CONSORT-AI). ✅ done, 🟡 partly done, ❌ not done.
+
+**Where we are.** Stage 3, half done. The model is transparent and reproducible and has been tested externally, but the external set comes from one patient, and calibration, subgroup fairness and a comparison with pathologists are missing.
+
+##### 13.1 Summary
+
+| Checklist | Result | In one line |
+|---|---|---|
+| TRIPOD+AI, 27 items (Collins et al., BMJ 2024;385:e078378) | 16 ✅ · 8 🟡 · 3 ❌ | Complete reporting; missing sample-size justification, calibration and fairness |
+| PROBAST+AI (Moons et al., BMJ 2025;388:e082505) | Overall high risk of bias | 60 training patients; one external patient |
+| Asopa, five questions for evaluating AI research | 1 ✅ · 3 🟡 · 1 ❌ | Clinical need strongest; clinical impact not yet shown |
+| DECIDE-AI, SPIRIT-AI, CONSORT-AI | Not yet reached | Next stages |
+| Stanford Biodesign | Identify ✅ · Invent 🟡 · Implement 🟡 | |
+| IDEAL (McCulloch et al., Lancet 2009) | Stage 0, pre-clinical | |
+| NASSS (Greenhalgh et al., JMIR 2017) | 3 complex domains | Condition, organisation, embedding over time |
+| NICE Evidence Standards Framework | Tier C; evidence partial | |
+
+##### 13.2 TRIPOD+AI, item by item
+
+| # | Item | Score | Evidence or gap |
+|---|---|---|---|
+| 1 | Title | 🟡 | Does not state "development and external validation of a prediction model" |
+| 2 | Abstract | 🟡 | Executive summary exists, not in TRIPOD+AI for Abstracts form |
+| 3 | Background | ✅ | Medical part: up to 21-day fusion test wait, unplanned excision |
+| 4 | Objectives | ✅ | Development and external validation |
+| 5 | Data source | ✅ | TCGA-SARC; Chai et al. 2026 multi-lab dataset (CC BY 4.0) |
+| 6 | Participants | 🟡 | Eligibility given; no table of patient characteristics |
+| 7 | Data preparation | ✅ | Tiling, tissue mask, Macenko (notebooks 01, 06) |
+| 8 | Outcome | 🟡 | Labels from TCGA; reference standard not described |
+| 9 | Predictors | ✅ | ResNet50 features of 224 px tiles |
+| 10 | Sample size | ❌ | No justification for 60 patients |
+| 11 | Missing data | 🟡 | Six excluded external slides reported; no general rule |
+| 12 | Analytical methods | ✅ | Stratified 5-fold CV, seed 42, bootstrap CI, permutation p = 0.002 |
+| 13 | Class imbalance | ✅ | Balanced 30/30 |
+| 14 | Fairness | ❌ | No performance by sex, age or ethnicity |
+| 15 | Model output | 🟡 | P(DDLPS); threshold of 0.5 not justified |
+| 16 | Training versus evaluation | ✅ | External differences stated: labs, scanners, one patient (notebook 08) |
+| 17 | Ethics | 🟡 | Open data; no statement on approval or exemption |
+| 18 | Open science | ✅ | Code, notebooks, lock file and data public; no registered protocol |
+| 19 | Patient and public involvement | 🟡 | PPIE plan written; none during development |
+| 20 | Participant flow | 🟡 | Counts given (119 to 113); no flow diagram |
+| 21 | Model development | ✅ | Notebook 01, sections 6 and 7 |
+| 22 | Model specification | ✅ | Full code public |
+| 23 | Performance | 🟡 | Discrimination with CI; calibration not reported |
+| 24 | Model updating | ✅ | V2.1 fine-tuning (notebook 09) |
+| 25 | Interpretation | ✅ | "Stable but stably wrong" |
+| 26 | Limitations | ✅ | One external patient; no external DDLPS |
+| 27 | Usability in context | ✅ | Clinical implementation part, browser demo |
+
+Item names follow the structure of TRIPOD+AI; they will be checked word for word against the published checklist before any journal submission.
+
+##### 13.3 PROBAST+AI
+
+| Domain | Risk of bias | Reason |
+|---|---|---|
+| Participants and data | High | TCGA is a US research cohort; one external patient |
+| Predictors | Low | H&E is available at referral |
+| Outcome | Unclear | TCGA labels; confirmation method not reported |
+| Analysis | High | n = 60; no calibration; tiny external sample |
+| Overall | High | |
+| Applicability | Some concern | Two subtypes; UK population untested |
+
+##### 13.4 Asopa's five questions
+
+| Question | Score | Our answer |
+|---|---|---|
+| Clinical relevance | ✅ | James Lind Alliance T&O Digital Health priority 3; fusion test up to 21 days |
+| Data quality | 🟡 | Trusted public data, not representative of the UK; bias unchecked |
+| Methodology | 🟡 | One slide per patient, so no patient-level leakage; no comparison with pathologists |
+| Validation | 🟡 | External test across 30 labs done, one patient, and it failed |
+| Clinical impact | ❌ | Not yet shown |
+
+##### 13.5 What we fix next
+
+1. **Multi-patient, multi-site external data** from UCL and RNOH, including DDLPS, with whole patients held out.
+2. **Calibration, subgroup fairness and a sample-size justification**, partly possible with the current notebooks.
+3. **A reader study against pathologists**, which answers "how does it compare with current practice" and opens stage 4 (DECIDE-AI).
+
+Full scoring also in `submission_document_v4.pdf`, Technical §13.
 
 ### 3. Implementation in the clinical setting
 
